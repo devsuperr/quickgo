@@ -1,0 +1,65 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: quickgo
+      POSTGRES_PASSWORD: quickgo_pass
+      POSTGRES_DB: quickgo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickgo"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: quickgo
+      DB_PASSWORD: quickgo_pass
+      DB_NAME: quickgo
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PORT: 3000
+      NODE_ENV: development
+      HARD_SERVICES_PER_WORKER_PER_DAY: 7
+      SOFT_SERVICES_PER_WORKER_PER_DAY: 2
+      ARRIVAL_WINDOW_MINUTES: 15
+      BUFFER_MINUTES_DEFAULT: 15
+      ASSIGNMENT_WINDOW_MINUTES: 60
+      WEIGHT_PROXIMITY: 0.35
+      WEIGHT_IDLE_GAP: 0.25
+      WEIGHT_RATING: 0.25
+      WEIGHT_FATIGUE: 0.15
+      OPERATING_HOUR_START: 8
+      OPERATING_HOUR_END: 18
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # After startup, run migrations then start
+    command: >
+      sh -c "npm run migration:run && npm run seed && node dist/main.js"
+
+volumes:
+  pgdata:
