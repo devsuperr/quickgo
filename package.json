@@ -10,8 +10,10 @@
     "start:prod": "node dist/main",
     "migration:run": "typeorm migration:run -d dist/database/datasource.js",
     "migration:revert": "typeorm migration:revert -d dist/database/datasource.js",
-    "seed": "ts-node src/database/seed.ts",
-    "capacity:init": "ts-node src/scripts/init-capacity.ts",
+    "seed": "node dist/database/seed.js",
+    "seed:dev": "ts-node src/database/seed.ts",
+    "capacity:init": "node dist/scripts/init-capacity.js",
+    "capacity:init:dev": "ts-node src/scripts/init-capacity.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage"

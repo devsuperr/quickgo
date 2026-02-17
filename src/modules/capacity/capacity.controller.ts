@@ -1,7 +1,10 @@
 import { Controller, Post, Body, HttpCode, Logger } from '@nestjs/common';
+import { IsString, Matches } from 'class-validator';
 import { CapacitySetupService } from './capacity-setup.service';
 
 class InitCapacityDto {
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
   date!: string; // YYYY-MM-DD
 }
 
