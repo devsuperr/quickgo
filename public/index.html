@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickGo Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242734;
+      --border: #2e3245;
+      --text: #e4e6ef;
+      --text2: #8b8fa3;
+      --accent: #6c5ce7;
+      --accent2: #a29bfe;
+      --green: #00b894;
+      --yellow: #fdcb6e;
+      --red: #e17055;
+      --blue: #74b9ff;
+      --radius: 10px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header .pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--text2);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 4px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab:hover { color: var(--text); background: var(--surface2); }
+    .tab.active { background: var(--accent); color: #fff; }
+
+    /* Panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .card p.sub {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 16px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #5a4bd1; }
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-danger:hover { opacity: 0.85; }
+    .btn-success {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-success:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Response */
+    .response-box {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .response-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--surface2);
+      font-size: 12px;
+      color: var(--text2);
+    }
+    .status-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .status-2xx { background: rgba(0,184,148,0.15); color: var(--green); }
+    .status-4xx { background: rgba(225,112,85,0.15); color: var(--red); }
+    .status-5xx { background: rgba(225,112,85,0.15); color: var(--red); }
+    .response-body {
+      padding: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      max-height: 400px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Data table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--surface2); }
+
+    /* Slots grid */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .slot-card {
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: transform 0.15s;
+    }
+    .slot-card:hover { transform: translateY(-2px); }
+    .slot-card .time { font-size: 18px; font-weight: 700; }
+    .slot-card .state { font-size: 11px; font-weight: 600; text-transform: uppercase; margin-top: 4px; }
+    .slot-card.available { background: rgba(0,184,148,0.08); border-color: var(--green); }
+    .slot-card.available .state { color: var(--green); }
+    .slot-card.limited { background: rgba(253,203,110,0.08); border-color: var(--yellow); }
+    .slot-card.limited .state { color: var(--yellow); }
+    .slot-card.full { background: rgba(225,112,85,0.08); border-color: var(--red); }
+    .slot-card.full .state { color: var(--red); }
+
+    /* Booking status badges */
+    .booking-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .booking-status.CONFIRMED_UNASSIGNED { background: rgba(116,185,255,0.15); color: var(--blue); }
+    .booking-status.ASSIGNED { background: rgba(162,155,254,0.15); color: var(--accent2); }
+    .booking-status.IN_PROGRESS { background: rgba(253,203,110,0.15); color: var(--yellow); }
+    .booking-status.COMPLETED { background: rgba(0,184,148,0.15); color: var(--green); }
+    .booking-status.CANCELLED { background: rgba(225,112,85,0.15); color: var(--red); }
+    .booking-status.AT_RISK { background: rgba(225,112,85,0.15); color: var(--red); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+    .toast.success { background: var(--green); color: #fff; }
+    .toast.error { background: var(--red); color: #fff; }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Loading */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Info banner */
+    .info-banner {
+      background: rgba(108,92,231,0.1);
+      border: 1px solid rgba(108,92,231,0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--accent2);
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>QuickGo</h1>
+  <span class="pill">Marketplace Dashboard</span>
+  <span class="pill" id="conn-status">Checking...</span>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" data-tab="availability">Availability</button>
+    <button class="tab" data-tab="bookings">Bookings</button>
+    <button class="tab" data-tab="workers">Workers</button>
+    <button class="tab" data-tab="areas">Service Areas</button>
+    <button class="tab" data-tab="admin">Admin</button>
+  </div>
+
+  <!-- ==================== AVAILABILITY ==================== -->
+  <div class="panel active" id="panel-availability">
+    <div class="card">
+      <h2>Check Availability</h2>
+      <p class="sub">View hourly slot availability for a service area.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Service Area</label>
+          <select id="avail-area"></select>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="avail-date">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="checkAvailability()">Check Slots</button>
+      <div id="avail-slots"></div>
+      <div id="avail-response"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOKINGS ==================== -->
+  <div class="panel" id="panel-bookings">
+    <!-- Create Booking -->
+    <div class="card">
+      <h2>Create Booking</h2>
+      <p class="sub">Reserve a time slot with automatic capacity management.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Customer ID</label>
+          <input type="text" id="book-customer" placeholder="e.g. cust-001">
+        </div>
+        <div class="field">
+          <label>Service Area</label>
+          <select id="book-area"></select>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="book-date">
+        </div>
+        <div class="field">
+          <label>Start Time</label>
+          <select id="book-start">
+            <option value="08:00">08:00</option>
+            <option value="09:00">09:00</option>
+            <option value="10:00" selected>10:00</option>
+            <option value="11:00">11:00</option>
+            <option value="12:00">12:00</option>
+            <option value="13:00">13:00</option>
+            <option value="14:00">14:00</option>
+            <option value="15:00">15:00</option>
+            <option value="16:00">16:00</option>
+            <option value="17:00">17:00</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Duration (mins)</label>
+          <select id="book-duration">
+            <option value="60" selected>60</option>
+            <option value="90">90</option>
+            <option value="120">120</option>
+            <option value="180">180</option>
+            <option value="240">240</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Service Type</label>
+          <select id="book-type">
+            <option value="standard">Standard</option>
+            <option value="premium">Premium</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Latitude</label>
+          <input type="number" id="book-lat" step="0.0001" value="12.9716">
+        </div>
+        <div class="field">
+          <label>Longitude</label>
+          <input type="number" id="book-lng" step="0.0001" value="77.5946">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="createBooking()">Create Booking</button>
+      <div id="book-response"></div>
+    </div>
+
+    <!-- Lookup / Manage Booking -->
+    <div class="card">
+      <h2>Manage Booking</h2>
+      <p class="sub">Look up, cancel, extend, or complete a booking.</p>
+      <div class="form-grid">
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>Booking ID</label>
+          <input type="text" id="manage-id" placeholder="Paste booking UUID here">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="lookupBooking()">Lookup</button>
+        <button class="btn btn-danger" onclick="cancelBooking()">Cancel</button>
+        <button class="btn btn-primary" onclick="extendBooking(30)">Extend +30m</button>
+        <button class="btn btn-primary" onclick="extendBooking(60)">Extend +60m</button>
+      </div>
+      <div id="manage-details" style="margin-top:16px;"></div>
+      <div id="manage-response"></div>
+    </div>
+
+    <!-- Complete Booking -->
+    <div class="card">
+      <h2>Complete Booking</h2>
+      <p class="sub">Verify OTP and mark booking as completed.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Booking ID</label>
+          <input type="text" id="complete-id" placeholder="Booking UUID">
+        </div>
+        <div class="field">
+          <label>OTP (6 digits)</label>
+          <input type="text" id="complete-otp" maxlength="6" placeholder="e.g. 482910">
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="completeBooking()">Complete</button>
+      <div id="complete-response"></div>
+    </div>
+  </div>
+
+  <!-- ==================== WORKERS ==================== -->
+  <div class="panel" id="panel-workers">
+    <div class="card">
+      <h2>Workers</h2>
+      <p class="sub">View all workers and update their GPS location.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Filter by Area</label>
+          <select id="workers-area-filter">
+            <option value="">All Areas</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="loadWorkers()">Load Workers</button>
+      <div id="workers-table" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Update Worker Location</h2>
+      <p class="sub">Send a GPS location update for a worker.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Worker ID</label>
+          <input type="text" id="loc-worker-id" placeholder="Worker UUID">
+        </div>
+        <div class="field">
+          <label>Latitude</label>
+          <input type="number" id="loc-lat" step="0.0001" value="12.9716">
+        </div>
+        <div class="field">
+          <label>Longitude</label>
+          <input type="number" id="loc-lng" step="0.0001" value="77.5946">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="updateWorkerLocation()">Update Location</button>
+      <div id="loc-response"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SERVICE AREAS ==================== -->
+  <div class="panel" id="panel-areas">
+    <div class="card">
+      <h2>Service Areas</h2>
+      <p class="sub">View all configured service areas.</p>
+      <button class="btn btn-primary" onclick="loadAreas()">Load Areas</button>
+      <div id="areas-table" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN ==================== -->
+  <div class="panel" id="panel-admin">
+    <div class="info-banner">
+      Initialize capacity in Redis before creating bookings or checking availability. This calculates slots based on active workers.
+    </div>
+    <div class="card">
+      <h2>Initialize Capacity</h2>
+      <p class="sub">Recalculate and set hourly capacity slots in Redis for a date.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="cap-date">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="initCapacity()">Initialize</button>
+      <div id="cap-response"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = window.location.origin;
+
+  // ── Helpers ──
+  function today() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  async function api(method, path, body) {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API + path, opts);
+    const data = await res.json().catch(() => null);
+    return { status: res.status, ok: res.ok, data };
+  }
+
+  function renderResponse(containerId, result) {
+    const el = document.getElementById(containerId);
+    const statusClass = result.status < 300 ? 'status-2xx' : result.status < 500 ? 'status-4xx' : 'status-5xx';
+    el.innerHTML = `
+      <div class="response-box">
+        <div class="response-header">
+          <span>Response</span>
+          <span class="status-badge ${statusClass}">${result.status}</span>
+        </div>
+        <div class="response-body">${JSON.stringify(result.data, null, 2)}</div>
+      </div>`;
+  }
+
+  function toast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+
+  // ── Tabs ──
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ── Populate dropdowns ──
+  async function loadAreaDropdowns() {
+    const res = await api('GET', '/service-areas');
+    if (!res.ok) return;
+    const areas = res.data;
+    const selects = ['avail-area', 'book-area', 'workers-area-filter'];
+    selects.forEach(id => {
+      const sel = document.getElementById(id);
+      const keepFirst = id === 'workers-area-filter';
+      if (!keepFirst) sel.innerHTML = '';
+      areas.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = a.name;
+        sel.appendChild(opt);
+      });
+    });
+  }
+
+  // ── Connection check ──
+  async function checkConnection() {
+    try {
+      const res = await api('GET', '/service-areas');
+      document.getElementById('conn-status').textContent = res.ok ? 'API Connected' : 'API Error';
+      document.getElementById('conn-status').style.color = res.ok ? 'var(--green)' : 'var(--red)';
+    } catch {
+      document.getElementById('conn-status').textContent = 'API Offline';
+      document.getElementById('conn-status').style.color = 'var(--red)';
+    }
+  }
+
+  // ── Availability ──
+  async function checkAvailability() {
+    const areaId = document.getElementById('avail-area').value;
+    const date = document.getElementById('avail-date').value;
+    if (!areaId || !date) return toast('Select area and date', 'error');
+    const res = await api('GET', `/availability?areaId=${areaId}&date=${date}`);
+    renderResponse('avail-response', res);
+    if (res.ok && res.data.slots) {
+      const grid = document.getElementById('avail-slots');
+      grid.innerHTML = '<div class="slots-grid">' + res.data.slots.map(s => {
+        const cls = s.state === 'AVAILABLE' ? 'available' : s.state === 'LIMITED' ? 'limited' : 'full';
+        return `<div class="slot-card ${cls}">
+          <div class="time">${s.timeLabel}</div>
+          <div class="state">${s.state}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:6px;">H:${s.remainingHard} S:${s.remainingSoft}</div>
+        </div>`;
+      }).join('') + '</div>';
+    }
+  }
+
+  // ── Bookings ──
+  async function createBooking() {
+    const body = {
+      customerId: document.getElementById('book-customer').value || 'cust-001',
+      areaId: document.getElementById('book-area').value,
+      date: document.getElementById('book-date').value,
+      startTime: document.getElementById('book-start').value,
+      durationMinutes: parseInt(document.getElementById('book-duration').value),
+      serviceType: document.getElementById('book-type').value,
+      lat: parseFloat(document.getElementById('book-lat').value),
+      lng: parseFloat(document.getElementById('book-lng').value),
+    };
+    if (!body.areaId || !body.date) return toast('Fill required fields', 'error');
+    const res = await api('POST', '/bookings', body);
+    renderResponse('book-response', res);
+    if (res.ok) {
+      toast('Booking created!');
+      // Auto-fill manage section
+      if (res.data.bookingId) {
+        document.getElementById('manage-id').value = res.data.bookingId;
+        document.getElementById('complete-id').value = res.data.bookingId;
+        if (res.data.otp) document.getElementById('complete-otp').value = res.data.otp;
+      }
+    } else {
+      toast('Booking failed: ' + (res.data?.message || 'Error'), 'error');
+    }
+  }
+
+  async function lookupBooking() {
+    const id = document.getElementById('manage-id').value.trim();
+    if (!id) return toast('Enter a booking ID', 'error');
+    const res = await api('GET', `/bookings/${id}`);
+    renderResponse('manage-response', res);
+    if (res.ok) {
+      const b = res.data;
+      document.getElementById('manage-details').innerHTML = `
+        <table class="data-table">
+          <tr><td style="color:var(--text2)">Status</td><td><span class="booking-status ${b.status}">${b.status}</span></td></tr>
+          <tr><td style="color:var(--text2)">Customer</td><td>${b.customerId}</td></tr>
+          <tr><td style="color:var(--text2)">Date</td><td>${b.scheduledDate}</td></tr>
+          <tr><td style="color:var(--text2)">Time</td><td>${b.scheduledStartTime} - ${b.scheduledEndTime}</td></tr>
+          <tr><td style="color:var(--text2)">Duration</td><td>${b.serviceDurationMinutes} mins</td></tr>
+          <tr><td style="color:var(--text2)">Capacity</td><td>${b.capacityType}</td></tr>
+          <tr><td style="color:var(--text2)">Worker</td><td>${b.assignedWorkerId || 'Unassigned'}</td></tr>
+        </table>`;
+    }
+  }
+
+  async function cancelBooking() {
+    const id = document.getElementById('manage-id').value.trim();
+    if (!id) return toast('Enter a booking ID', 'error');
+    const res = await api('POST', `/bookings/${id}/cancel`);
+    renderResponse('manage-response', res);
+    res.ok ? toast('Booking cancelled') : toast('Cancel failed', 'error');
+  }
+
+  async function extendBooking(minutes) {
+    const id = document.getElementById('manage-id').value.trim();
+    if (!id) return toast('Enter a booking ID', 'error');
+    const res = await api('POST', `/bookings/${id}/extend`, { extensionMinutes: minutes });
+    renderResponse('manage-response', res);
+    res.ok ? toast(`Extended by ${minutes}m`) : toast('Extension failed', 'error');
+  }
+
+  async function completeBooking() {
+    const id = document.getElementById('complete-id').value.trim();
+    const otp = document.getElementById('complete-otp').value.trim();
+    if (!id || !otp) return toast('Enter booking ID and OTP', 'error');
+    const res = await api('POST', `/bookings/${id}/complete`, { otp });
+    renderResponse('complete-response', res);
+    res.ok ? toast('Booking completed!') : toast('Completion failed', 'error');
+  }
+
+  // ── Workers ──
+  async function loadWorkers() {
+    const areaId = document.getElementById('workers-area-filter').value;
+    const query = areaId ? `?areaId=${areaId}` : '';
+    const res = await api('GET', `/workers${query}`);
+    if (!res.ok) return toast('Failed to load workers', 'error');
+    const workers = res.data;
+    document.getElementById('workers-table').innerHTML = workers.length === 0
+      ? '<p style="color:var(--text2);font-size:14px;">No workers found.</p>'
+      : `<table class="data-table">
+          <thead><tr><th>Name</th><th>Shift</th><th>Rating</th><th>Area</th><th>Active</th><th>Action</th></tr></thead>
+          <tbody>${workers.map(w => `<tr>
+            <td>${w.name}</td>
+            <td>${w.shiftStartTime} - ${w.shiftEndTime}</td>
+            <td>${w.rating}</td>
+            <td>${w.homeArea?.name || w.homeAreaId}</td>
+            <td>${w.isActive ? '<span style="color:var(--green)">Yes</span>' : '<span style="color:var(--red)">No</span>'}</td>
+            <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById('loc-worker-id').value='${w.id}'">Select</button></td>
+          </tr>`).join('')}</tbody>
+        </table>`;
+  }
+
+  async function updateWorkerLocation() {
+    const id = document.getElementById('loc-worker-id').value.trim();
+    const lat = parseFloat(document.getElementById('loc-lat').value);
+    const lng = parseFloat(document.getElementById('loc-lng').value);
+    if (!id) return toast('Enter a worker ID', 'error');
+    const res = await api('POST', `/workers/${id}/location`, { lat, lng });
+    renderResponse('loc-response', res);
+    res.ok ? toast('Location updated') : toast('Update failed', 'error');
+  }
+
+  // ── Service Areas ──
+  async function loadAreas() {
+    const res = await api('GET', '/service-areas');
+    if (!res.ok) return toast('Failed to load areas', 'error');
+    const areas = res.data;
+    document.getElementById('areas-table').innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Center</th><th>Radius</th><th>Timezone</th><th>ID</th></tr></thead>
+        <tbody>${areas.map(a => `<tr>
+          <td style="font-weight:600;">${a.name}</td>
+          <td>${a.centerLat}, ${a.centerLng}</td>
+          <td>${a.radiusKm} km</td>
+          <td>${a.timezone}</td>
+          <td style="font-size:11px;color:var(--text2);">${a.id}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+  }
+
+  // ── Admin ──
+  async function initCapacity() {
+    const date = document.getElementById('cap-date').value;
+    if (!date) return toast('Select a date', 'error');
+    const res = await api('POST', '/admin/capacity/initialize', { date });
+    renderResponse('cap-response', res);
+    res.ok ? toast(`Capacity initialized: ${res.data.slotsCreated} slots`) : toast('Init failed', 'error');
+  }
+
+  // ── Init ──
+  document.addEventListener('DOMContentLoaded', () => {
+    const d = today();
+    document.getElementById('avail-date').value = d;
+    document.getElementById('book-date').value = d;
+    document.getElementById('cap-date').value = d;
+    loadAreaDropdowns();
+    checkConnection();
+  });
+</script>
+
+</body>
+</html>
